@@ -91,19 +91,14 @@ class GlassTextMagnifier extends StatefulWidget {
     ValueNotifier<MagnifierInfo> magnifierInfo,
   ) {
     if (kIsWeb) return null;
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.iOS:
-      case TargetPlatform.android:
-        return GlassTextMagnifier(
-          controller: controller,
-          magnifierInfo: magnifierInfo,
-        );
-      case TargetPlatform.fuchsia:
-      case TargetPlatform.linux:
-      case TargetPlatform.macOS:
-      case TargetPlatform.windows:
-        return null;
+    // OHOS Flutter 扩展了 TargetPlatform 枚举，等值判断同时兼容官方 SDK 与 OHOS SDK。
+    final isTouchMobile = defaultTargetPlatform == TargetPlatform.iOS ||
+        defaultTargetPlatform == TargetPlatform.android;
+    if (!isTouchMobile) {
+      return null;
     }
+    return GlassTextMagnifier(
+        controller: controller, magnifierInfo: magnifierInfo);
   }
 
   /// Adaptive [TextMagnifierConfiguration] recommended as the default for
@@ -140,15 +135,10 @@ class GlassTextMagnifier extends StatefulWidget {
       ) {
         if (mobileOnly) {
           if (kIsWeb) return null;
-          switch (defaultTargetPlatform) {
-            case TargetPlatform.iOS:
-            case TargetPlatform.android:
-              break;
-            case TargetPlatform.fuchsia:
-            case TargetPlatform.linux:
-            case TargetPlatform.macOS:
-            case TargetPlatform.windows:
-              return null;
+          final isTouchMobile = defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.android;
+          if (!isTouchMobile) {
+            return null;
           }
         }
         return GlassTextMagnifier(
